@@ -122,6 +122,22 @@ El servidor admite una entrada y una salida por operario y jornada. La salida de
 
 La API responde con `201` al crear una marcación, `200` al reconocer un reintento idéntico, `409` ante un conflicto y `422` cuando los datos o la asignación son inválidos.
 
+## Microservicio de reportes
+
+El servicio [`reportes/`](reportes/) se despliega de forma independiente. Consulta la API de SmartVolt mediante `GET /api/marcaciones` con la credencial Basic del operario. El backend verifica la cuenta y devuelve su propio historial. El microservicio calcula jornadas completas, jornadas abiertas y minutos registrados.
+
+Para probarlo con Docker, ejecuta desde la raíz del repositorio:
+
+```bash
+docker build -t smartvolt-reportes reportes
+docker run --rm -p 8081:8080 \
+  -e SMARTVOLT_BACKEND_URL=https://smart-volt-v2-production.up.railway.app \
+  smartvolt-reportes
+curl -u 'ID_OPERARIO' http://localhost:8081/api/reportes/asistencia
+```
+
+`curl` solicita la contraseña en la terminal. Usa una cuenta de operario del backend configurado. En Railway, crea un servicio con raíz `reportes`, define `SMARTVOLT_BACKEND_URL` con el origen del backend y configura `/api/health` como ruta de salud. Si expones el endpoint de reportes, usa HTTPS para enviar la credencial.
+
 ## Pruebas
 
 Ejecuta los comandos desde la raíz del repositorio.
